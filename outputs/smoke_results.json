@@ -1,0 +1,103 @@
+{
+  "status": "actual",
+  "executed_at": "2026-12-02T10:41:58+08:00",
+  "passed": 19,
+  "total": 19,
+  "checks": [
+    {
+      "name": "Streamlit 服务器启动",
+      "passed": true,
+      "detail": "健康检查 /_stcore/health 返回 ok"
+    },
+    {
+      "name": "首页渲染",
+      "passed": true,
+      "detail": "页面标题：🎓 大学课程选课与数据库管理系统"
+    },
+    {
+      "name": "侧边栏菜单为简体中文",
+      "passed": true,
+      "detail": "菜单：统计仪表板 / 学生管理 / 教师管理 / 课程管理 / 开课班次管理 / 选课与退课 / 多表查询"
+    },
+    {
+      "name": "仪表板指标与数据库一致",
+      "passed": true,
+      "detail": "指标={'学生': 40, '教师': 8, '课程': 12, '开课班次': 20, '选课记录': 120}，实际={'Students': 40, 'Instructors': 8, 'Courses': 12, 'Sections': 20, 'Enrollments': 120}"
+    },
+    {
+      "name": "七个页面均可打开",
+      "passed": true,
+      "detail": "统计仪表板、学生管理、教师管理、课程管理、开课班次管理、选课与退课、多表查询"
+    },
+    {
+      "name": "新增学生并显示成功提示",
+      "passed": true,
+      "detail": "学生数 40 -> 41，提示=操作成功"
+    },
+    {
+      "name": "修改学生专业",
+      "passed": true,
+      "detail": "数据库中的专业：数据科学"
+    },
+    {
+      "name": "删除学生",
+      "passed": true,
+      "detail": "学生数恢复为 40"
+    },
+    {
+      "name": "课程新增、修改、删除",
+      "passed": true,
+      "detail": "课程数 12 -> 13 -> 12，修改后名称：演示课程（已修改）"
+    },
+    {
+      "name": "教师新增、修改、删除",
+      "passed": true,
+      "detail": "教师数 8 -> 9 -> 8，修改后院系：数学学院"
+    },
+    {
+      "name": "班次新增、修改容量、删除",
+      "passed": true,
+      "detail": "班次数 20 -> 21 -> 20，修改后容量：8"
+    },
+    {
+      "name": "容量低于已选人数被拒绝",
+      "passed": true,
+      "detail": "班次 16 已选 10 人，容量 60 未被改小；界面提示：容量不能小于当前已选人数（10 人）"
+    },
+    {
+      "name": "正常选课",
+      "passed": true,
+      "detail": "选课记录 120 -> 121"
+    },
+    {
+      "name": "重复选课提示",
+      "passed": true,
+      "detail": "界面提示：不能重复选择同一班次"
+    },
+    {
+      "name": "满班拦截提示",
+      "passed": true,
+      "detail": "界面提示：该班次人数已满"
+    },
+    {
+      "name": "退课",
+      "passed": true,
+      "detail": "选课记录 121 -> 120"
+    },
+    {
+      "name": "多表查询三种模式",
+      "passed": true,
+      "detail": "班次容量与教师、学生课表、院系选课统计"
+    },
+    {
+      "name": "仪表板图表渲染",
+      "passed": true,
+      "detail": "Matplotlib 实际生成图表 2 张，未关闭图表 0 张"
+    },
+    {
+      "name": "空数据状态不崩溃",
+      "passed": true,
+      "detail": "七页均正常显示空状态"
+    }
+  ]
+}

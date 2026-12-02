@@ -1,0 +1,51 @@
+{
+  "status": "actual",
+  "executed_at": "2026-12-02T10:39:53+08:00",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "database_counts": {
+    "Students": 600,
+    "Instructors": 40,
+    "Courses": 50,
+    "Sections": 100,
+    "Enrollments": 4000
+  },
+  "query": "SELECT COUNT(*) FROM Enrollments WHERE section_id = ?",
+  "repetitions_per_run": 2000,
+  "measured_runs": 6,
+  "before_ms": [
+    536.8193000322208,
+    582.8842999180779,
+    714.1666000243276,
+    635.4843999724835,
+    567.5126999849454,
+    667.5964000169188
+  ],
+  "after_ms": [
+    180.26779999490827,
+    180.48680003266782,
+    170.7500999327749,
+    208.53289996739477,
+    174.81510003563017,
+    165.45560001395643
+  ],
+  "before_median_ms": 609.184,
+  "after_median_ms": 177.541,
+  "speedup": 3.431,
+  "before_plan": [
+    [
+      3,
+      0,
+      211,
+      "SCAN Enrollments USING COVERING INDEX sqlite_autoindex_Enrollments_1"
+    ]
+  ],
+  "after_plan": [
+    [
+      3,
+      0,
+      53,
+      "SEARCH Enrollments USING COVERING INDEX idx_enrollments_section_status_test (section_id=?)"
+    ]
+  ]
+}

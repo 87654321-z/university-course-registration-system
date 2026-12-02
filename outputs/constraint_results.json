@@ -1,0 +1,33 @@
+{
+  "status": "actual",
+  "executed_at": "2026-12-02T10:39:43+08:00",
+  "passed": 5,
+  "total": 5,
+  "checks": [
+    {
+      "name": "外键约束",
+      "passed": true,
+      "detail": "不存在的学生被拒绝"
+    },
+    {
+      "name": "重复选课防护",
+      "passed": true,
+      "detail": "重复请求被业务层拒绝"
+    },
+    {
+      "name": "容量限制",
+      "passed": true,
+      "detail": "满班后新选课被拒绝"
+    },
+    {
+      "name": "事务回滚",
+      "passed": true,
+      "detail": "回滚前后记录数均为 1"
+    },
+    {
+      "name": "并发容量安全",
+      "passed": true,
+      "detail": "结果=['full', 'success']，最终人数=1"
+    }
+  ]
+}
