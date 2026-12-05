@@ -35,6 +35,8 @@ python -m venv .venv
 
 浏览器会自动打开 `http://localhost:8501`。数据库默认位于 `data/university.db`，可用环境变量 `UNIVERSITY_DB_PATH` 指向其他文件。
 
+若数据库为空，系统首次打开时会使用固定随机种子自动生成 600/40/50/100/4000 演示数据；因此本地解压运行或部署到 Streamlit Community Cloud 后都能直接看到完整界面。测试空数据库状态时可设置环境变量 `UNIVERSITY_SKIP_AUTO_SEED=1`。
+
 侧边栏七个页面：统计仪表板、学生管理、教师管理、课程管理、开课班次管理、选课与退课、多表查询。
 
 ## 测试与实验

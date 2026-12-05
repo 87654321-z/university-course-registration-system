@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from pathlib import Path
 
 import matplotlib
@@ -10,7 +11,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from src.db import DEFAULT_DB_PATH, initialize_database, resolve_db_path
+from scripts.generate_data import generate_data
+from src.db import DEFAULT_DB_PATH, initialize_database, resolve_db_path, table_counts
 from src.queries import dashboard_data, list_table, read_frame, section_overview, student_schedule
 from src.services import (
     BusinessRuleError,
@@ -30,6 +32,24 @@ plt.rcParams["axes.unicode_minus"] = False
 
 DB_PATH = resolve_db_path(os.getenv("UNIVERSITY_DB_PATH", str(DEFAULT_DB_PATH)))
 initialize_database(DB_PATH)
+
+
+@st.cache_resource
+def database_seed_lock() -> threading.Lock:
+    """同一进程内只允许一个会话初始化云端演示数据。"""
+    return threading.Lock()
+
+
+def ensure_demo_data() -> None:
+    """数据库为空时自动生成固定演示数据，便于本地与云端直接打开。"""
+    if os.getenv("UNIVERSITY_SKIP_AUTO_SEED") == "1":
+        return
+    with database_seed_lock():
+        if not any(table_counts(DB_PATH).values()):
+            generate_data(DB_PATH, reset=False)
+
+
+ensure_demo_data()
 
 TABLE_COLUMN_LABELS = {
     "Students": {

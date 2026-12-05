@@ -42,6 +42,7 @@ def run_server_check(log_path: Path) -> None:
     """真实启动 Streamlit 服务器并检查健康接口。"""
     env = os.environ.copy()
     env["UNIVERSITY_DB_PATH"] = str(ROOT / "data" / "university.db")
+    env["UNIVERSITY_SKIP_AUTO_SEED"] = "1"
     command = [
         sys.executable, "-m", "streamlit", "run", "app.py",
         "--server.headless=true", "--server.port=8765", "--browser.gatherUsageStats=false",
@@ -70,6 +71,7 @@ def run_server_check(log_path: Path) -> None:
 
 def make_app(db_path: Path) -> AppTest:
     os.environ["UNIVERSITY_DB_PATH"] = str(db_path)
+    os.environ["UNIVERSITY_SKIP_AUTO_SEED"] = "1"
     return AppTest.from_file(str(APP_PATH), default_timeout=120)
 
 
