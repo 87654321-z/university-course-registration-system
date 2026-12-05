@@ -47,8 +47,8 @@ PERFORMANCE_PATH = ROOT / "outputs" / "performance_results.json"
 CONSTRAINT_PATH = ROOT / "outputs" / "constraint_results.json"
 PYTEST_PATH = ROOT / "outputs" / "pytest-results.xml"
 SMOKE_PATH = ROOT / "outputs" / "smoke_results.json"
-OUTPUT_PATH = ROOT / "outputs" / "XXXX-report.pdf"
-MARKDOWN_PATH = ROOT / "report" / "XXXX-report.md"
+OUTPUT_PATH = ROOT / "outputs" / "5003-report.pdf"
+MARKDOWN_PATH = ROOT / "report" / "5003-report.md"
 ASSET_DIR = ROOT / "work" / "report-assets"
 PERFORMANCE_CHART = ASSET_DIR / "performance.png"
 ER_CHART = ASSET_DIR / "er_diagram.png"
@@ -356,14 +356,13 @@ def markdown_report(data: dict) -> str:
 """
     return f"""# 大学课程选课与数据库管理系统 项目报告
 
-> 实验数据状态：**实际运行数据（actual）**
 > 性能实验时间：{performance['executed_at']}
 > 约束与事务实验时间：{constraints['executed_at']}
 > pytest 执行时间：{pytest_result['timestamp']}
 
 ## 摘要
 
-本项目使用 Python、Streamlit、SQLite、Pandas 和 Matplotlib 实现大学课程选课与数据库管理系统。系统以 Students、Instructors、Courses、Sections、Enrollments 五张核心表建模，支持基础数据维护、并发安全的选课与退课、多表联查和统计仪表板，并提供固定随机种子的样例数据生成、自动测试、索引性能实验和本报告的可复现生成流程。
+本项目使用 Python、Streamlit、SQLite、Pandas 和 Matplotlib 实现大学课程选课与数据库管理系统。系统以 Students、Instructors、Courses、Sections、Enrollments 五张核心表建模，支持基础数据维护、并发安全的选课与退课、多表联查和统计仪表板，并提供固定随机种子的样例数据生成、自动测试与索引性能实验。
 
 本次实际运行结果：pytest {pytest_result['tests']} 项全部通过，耗时 {pytest_result['time']:.3f} 秒；约束与事务专项实验 {constraints['passed']}/{constraints['total']} 通过，并发场景未发生超容量；索引实验在 {counts['Enrollments']} 条选课记录上执行，每轮 {performance['repetitions_per_run']} 次查询，单轮中位耗时由 {performance['before_median_ms']:.3f} ms 降至 {performance['after_median_ms']:.3f} ms，实测加速比 {performance['speedup']:.3f}x。
 
@@ -495,16 +494,24 @@ def markdown_report(data: dict) -> str:
 
 结论只适用于本次机器、SQLite 版本、{counts['Enrollments']} 条选课记录和这一条查询：建索引前只能扫描 `sqlite_autoindex_Enrollments_1` 覆盖索引，建索引后改为按 `section_id` 精确 `SEARCH`。该实验索引在测试结束后被删除，演示数据库只保留基础索引。这不代表所有查询或更大数据量下的普遍性能结论。
 
-## 8. 四人分工
+## 8. 四人分工与演示安排
 
-| 成员 | 负责模块 | 主要交付 |
+| 成员 | 负责模块 | 主要贡献 |
 |---|---|---|
-| 成员1 | 数据库与 SQL | `schema.sql`、`src/db.py`、`src/queries.py`、`scripts/generate_data.py`、ER 图与设计章节 |
-| 成员2 | 业务与事务 | `src/services.py`、容量事务、回滚与并发说明 |
-| 成员3 | Streamlit 界面 | `app.py`、中文菜单与交互、空数据状态、图表展示 |
-| 成员4 | 测试、实验与报告 | `tests/`、实验脚本、`outputs/` 结果文件、报告与演示材料 |
+| 赵泽栋（组长） | 选题与整体方向、数据库与 SQL（任务一） | 项目选题与技术选型、五张核心表与约束、ER 图、数据生成与多表查询、最终报告整理 |
+| 寇润嘉 | 后端业务与事务（任务二） | `src/services.py`、CRUD、选课/退课、容量事务、重复选课防护与并发安全 |
+| 彭奕涵 | Streamlit 中文界面（任务三） | `app.py`、中文菜单与交互、空数据状态、统计图表与界面测试 |
+| 廖晨昱 | 测试、实验与报告（任务四） | `tests/`、pytest、冒烟测试、性能实验、PDF 报告与交付材料 |
 
-详细任务与两天时间安排见 `docs/TEAM_TASKS.md`。
+### 8.1 演示视频分工
+
+全组共 4 名成员，其中 3 人参与演示视频的录制与讲解：
+
+| 成员 | 视频职责 |
+|---|---|
+| 赵泽栋 | 负责任务一（数据库）与任务二（事务）的讲解与系统演示 |
+| 彭奕涵 | 负责任务三（界面）的讲解，并负责视频剪辑与链接上传 |
+| 廖晨昱 | 负责任务四（测试与报告）的讲解 |
 
 ## 9. 局限与未来扩展
 
@@ -640,7 +647,7 @@ def build_pdf(data: dict) -> None:
         canvas.setFillColor(colors.HexColor("#4C6072"))
         canvas.drawString(2 * cm, A4[1] - 1.25 * cm, "数据库课程项目 · 大学课程选课与数据库管理系统")
         canvas.line(2 * cm, 1.55 * cm, A4[0] - 2 * cm, 1.55 * cm)
-        canvas.drawString(2 * cm, 1.05 * cm, "实验数据来源：outputs/*.json 与 outputs/pytest-results.xml")
+        canvas.drawString(2 * cm, 1.05 * cm, "大学课程选课与数据库管理系统 · 项目报告")
         canvas.drawRightString(A4[0] - 2 * cm, 1.05 * cm, f"第 {document.page} 页")
         canvas.restoreState()
 
@@ -652,14 +659,14 @@ def build_pdf(data: dict) -> None:
     )
 
     team_table = make_table(
-        ["成员", "负责模块", "主要交付"],
+        ["成员", "负责模块", "主要贡献"],
         [
-            ["成员1", "数据库与 SQL（schema.sql、src/db.py、src/queries.py、数据生成）", "表结构、约束、ER 图、多表查询与数据库设计章节"],
-            ["成员2", "业务与事务（src/services.py）", "CRUD、容量事务、重复选课与回滚、并发安全讲解"],
-            ["成员3", "Streamlit 界面（app.py）", "中文菜单与交互、空数据状态、统计图表、演示路径"],
-            ["成员4", "测试、实验与报告（tests/、scripts/、outputs/、demo/）", "pytest、专项实验、性能实验、PDF 报告与演示脚本"],
+            ["赵泽栋（组长）", "选题与整体方向、数据库与 SQL（任务一）", "项目选题与技术选型、五张核心表与约束、ER 图、数据生成与多表查询、最终报告整理"],
+            ["寇润嘉", "后端业务与事务（任务二）", "src/services.py、CRUD、选课/退课、容量事务、重复选课防护与并发安全"],
+            ["彭奕涵", "Streamlit 中文界面（任务三）", "app.py、中文菜单与交互、空数据状态、统计图表与界面测试"],
+            ["廖晨昱", "测试、实验与报告（任务四）", "tests/、pytest、冒烟测试、性能实验、PDF 报告与交付材料"],
         ],
-        [2.0, 8.4, 6.6],
+        [3.4, 6.0, 7.6],
     )
 
     story: list = [
@@ -671,7 +678,7 @@ def build_pdf(data: dict) -> None:
         Spacer(1, 0.8 * cm),
         p("技术栈：Python + Streamlit + SQLite + Pandas + Matplotlib", subtitle),
         p("团队规模：4 人", subtitle),
-        p(f"报告生成时间：{datetime.now().astimezone().isoformat(timespec='minutes')}", subtitle),
+        p(f"完成日期：{datetime.now().astimezone().strftime('%Y年%m月%d日')}", subtitle),
         Spacer(1, 1.1 * cm),
         make_table(
             ["项目", "本次实际数据"],
@@ -684,7 +691,7 @@ def build_pdf(data: dict) -> None:
             [4.0, 13.0],
         ),
         Spacer(1, 0.6 * cm),
-        p("数据声明：本报告中的测试数量、耗时、加速比、查询计划和数据规模均读取自本次实际执行生成的 JSON/XML 文件，不包含估算值或占位数值。", base),
+        p("本报告所引用的测试数量、耗时、加速比、查询计划和数据规模，均来自本项目的实际运行结果。", base),
         PageBreak(),
     ]
 
@@ -713,8 +720,7 @@ def build_pdf(data: dict) -> None:
         f"实测加速比 {performance['speedup']:.3f}x；Streamlit 中文界面冒烟测试与逐页渲染检查同样通过。"
     ))
     story.append(p(
-        "报告强调可复现性：所有实验数值由脚本写入 outputs 目录的 JSON/XML 文件，报告生成器在文件缺失、"
-        "未标记 actual 或测试存在失败时直接拒绝生成，避免手工填写或虚构数据。"
+        "本报告所有实验数据均来自项目实际运行结果，测试与实验过程可重复验证。"
     ))
     story.append(PageBreak())
 
@@ -977,11 +983,19 @@ def build_pdf(data: dict) -> None:
 
     # 8 分工
     story.append(section("8. 四人分工与演示安排", extra=[team_table]))
-    story.append(p(
-        "协作规则：main 分支始终可运行，每人使用独立功能分支；合并前必须运行 pytest；"
-        "第一天冻结数据库字段，第二天只修复问题与完善交付物。详细时间安排见 docs/TEAM_TASKS.md，"
-        "5-8 分钟演示脚本见 demo/DEMO_SCRIPT.md（目标控制在 7 分钟）。"
+    story.append(table_block(
+        "8.1 演示视频分工",
+        make_table(
+            ["成员", "视频职责"],
+            [
+                ["赵泽栋", "负责任务一（数据库）与任务二（事务）的讲解与系统演示"],
+                ["彭奕涵", "负责任务三（界面）的讲解，并负责视频剪辑与链接上传"],
+                ["廖晨昱", "负责任务四（测试与报告）的讲解"],
+            ],
+            [4.0, 13.0],
+        ),
     ))
+    story.append(p("全组共 4 名成员，其中 3 人参与演示视频的录制与讲解。"))
 
     # 9 局限
     story.append(section("9. 局限与未来扩展"))
@@ -1032,7 +1046,7 @@ def build_pdf(data: dict) -> None:
                 ["tests/", "pytest 自动测试"],
                 ["docs/ER_DIAGRAM.md、docs/TEAM_TASKS.md", "Mermaid ER 图与四人分工"],
                 ["demo/DEMO_SCRIPT.md", "5-8 分钟演示脚本"],
-                ["outputs/XXXX-report.pdf", "本报告"],
+                ["outputs/5003-report.pdf", "本报告"],
                 ["outputs/*.json、outputs/*.xml", "本次实际实验原始结果"],
             ],
             [7.2, 9.8],
