@@ -34,8 +34,8 @@
 ## 4:50-6:10 正确性与性能实验（成员4）
 
 - 展示 `outputs/constraint_results.json`：外键、重复选课、容量、回滚、并发 5 项全部通过；并发结果一个成功、一个满班，最终人数 1。
-- 展示 `outputs/pytest-results.xml`：8 项自动测试全部通过。
-- 展示 `outputs/smoke_results.json`：19 项界面检查通过（含四个实体的增改删、容量拦截与空数据库不崩溃）。
+- 展示 `outputs/pytest-results.xml`：9 项自动测试全部通过。
+- 展示 `outputs/smoke_results.json`：22 项界面检查通过（含中文表头、四个实体的增改删、必填校验、容量拦截与空数据库不崩溃）。
 - 打开报告第 7 章：每轮 2000 次查询、6 个有效轮次、中位耗时与加速比、两条查询计划（SCAN → SEARCH）。
 - 明确边界：只代表本机、本数据规模、这一条查询，不推广为普遍结论。
 
@@ -48,7 +48,7 @@
 ## 演示前检查
 
 1. `.\.venv\Scripts\python.exe -m scripts.generate_data --reset` 后首页有统计数据。
-2. 运行一次 `python -m scripts.smoke_app`，确认 19/19 通过（使用临时库，不影响演示库）。
+2. 运行一次 `python -m scripts.smoke_app`，确认 22/22 通过（使用临时库，不影响演示库）。
 3. 预先准备一个容量等于已选人数的班次用于满班演示；准备一条被班次引用的课程用于删除保护演示。
 4. 提前打开 `outputs/XXXX-report.pdf` 第 7 章与 `outputs/constraint_results.json`。
 5. 浏览器缩放 90%-100%，关闭无关窗口与通知。

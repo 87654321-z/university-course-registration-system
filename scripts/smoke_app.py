@@ -3,7 +3,7 @@
 两类检查：
 1. 真实启动 `streamlit run app.py`，确认服务器健康检查返回 ok；
 2. 使用 Streamlit 官方 AppTest 无头执行 app.py，逐页渲染并走通新增、修改、
-   删除、选课、重复选课、满班、退课和空数据状态。
+   删除、选课、重复选课、满班、退课、中文表头、必填校验和空数据状态。
 
 测试全程使用临时数据库，不会修改 data/university.db。
 """
@@ -139,6 +139,18 @@ def run_checks() -> dict:
             except AssertionError as exc:
                 page_errors.append(str(exc))
         record("七个页面均可打开", not page_errors, "、".join(PAGES) if not page_errors else "；".join(page_errors))
+
+        expected_columns = {
+            "学生管理": ["学生ID", "学号", "姓名", "专业", "年级", "邮箱"],
+            "教师管理": ["教师ID", "工号", "姓名", "院系", "邮箱"],
+            "课程管理": ["课程ID", "课程代码", "课程名称", "学分", "开课院系"],
+        }
+        observed_columns: dict[str, list[str]] = {}
+        for page, expected_labels in expected_columns.items():
+            at.sidebar.radio[0].set_value(page).run()
+            observed_columns[page] = list(at.dataframe[0].value.columns) if at.dataframe else []
+        headers_ok = all(observed_columns[page] == labels for page, labels in expected_columns.items())
+        record("基础列表表头为简体中文", headers_ok, f"表头={observed_columns}")
 
         # 新增学生
         at.sidebar.radio[0].set_value("学生管理").run()
@@ -416,6 +428,32 @@ def run_checks() -> dict:
                 empty_failures.append(str(exc))
         record("空数据状态不崩溃", not empty_failures, "七页均正常显示空状态" if not empty_failures else "；".join(empty_failures))
 
+        # 空白必填项必须被服务层拒绝，且不能写入空字符串记录。
+        validation_db = Path(temp_dir) / "validation.db"
+        validation_at = make_app(validation_db)
+        validation_at.run()
+        validation_at.sidebar.radio[0].set_value("学生管理").run()
+        button(validation_at, "保存学生").click().run()
+        student_errors = [item.value for item in validation_at.error]
+        with get_connection(validation_db) as connection:
+            student_count = connection.execute("SELECT COUNT(*) FROM Students").fetchone()[0]
+        record(
+            "空白学生表单被拒绝",
+            not validation_at.exception and student_count == 0 and "学号不能为空" in student_errors,
+            f"提示={student_errors}，学生记录数={student_count}",
+        )
+
+        validation_at.sidebar.radio[0].set_value("课程管理").run()
+        button(validation_at, "保存课程").click().run()
+        course_errors = [item.value for item in validation_at.error]
+        with get_connection(validation_db) as connection:
+            course_count = connection.execute("SELECT COUNT(*) FROM Courses").fetchone()[0]
+        record(
+            "空白课程表单被拒绝",
+            not validation_at.exception and course_count == 0 and "课程代码不能为空" in course_errors,
+            f"提示={course_errors}，课程记录数={course_count}",
+        )
+
     return {
         "status": "actual",
         "executed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -426,6 +464,10 @@ def run_checks() -> dict:
 
 
 def main() -> None:
+    # Windows 的传统 GBK 控制台不能编码页面标题中的 Emoji；日志允许安全替换，
+    # JSON 结果仍以 UTF-8 完整保存。
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description="运行 Streamlit 中文界面冒烟测试")
     parser.add_argument("--output", default="outputs/smoke_results.json")
     args = parser.parse_args()

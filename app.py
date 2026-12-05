@@ -31,6 +31,21 @@ plt.rcParams["axes.unicode_minus"] = False
 DB_PATH = resolve_db_path(os.getenv("UNIVERSITY_DB_PATH", str(DEFAULT_DB_PATH)))
 initialize_database(DB_PATH)
 
+TABLE_COLUMN_LABELS = {
+    "Students": {
+        "student_id": "学生ID", "student_no": "学号", "name": "姓名",
+        "major": "专业", "year": "年级", "email": "邮箱",
+    },
+    "Instructors": {
+        "instructor_id": "教师ID", "employee_no": "工号", "name": "姓名",
+        "department": "院系", "email": "邮箱",
+    },
+    "Courses": {
+        "course_id": "课程ID", "course_code": "课程代码", "title": "课程名称",
+        "credits": "学分", "department": "开课院系",
+    },
+}
+
 
 def show_result(action) -> None:
     """执行操作：失败时显示中文错误，成功时写入一次性提示后刷新页面。"""
@@ -57,6 +72,11 @@ def record_options(frame: pd.DataFrame, id_col: str, label_cols: list[str]) -> d
         " | ".join(str(row[column]) for column in label_cols): int(row[id_col])
         for _, row in frame.iterrows()
     }
+
+
+def localized_table(frame: pd.DataFrame, table: str) -> pd.DataFrame:
+    """仅转换展示列名，底层数据库字段保持英文。"""
+    return frame.rename(columns=TABLE_COLUMN_LABELS.get(table, {}))
 
 
 def dashboard_page() -> None:
@@ -126,7 +146,7 @@ def students_page() -> None:
             if st.button("删除学生", type="secondary"):
                 show_result(lambda: delete_record(DB_PATH, "Students", options[selected]))
     with list_tab:
-        st.dataframe(list_table(DB_PATH, "Students"), width="stretch", hide_index=True)
+        st.dataframe(localized_table(list_table(DB_PATH, "Students"), "Students"), width="stretch", hide_index=True)
 
 
 def instructors_page() -> None:
@@ -160,7 +180,7 @@ def instructors_page() -> None:
             if st.button("删除教师"):
                 show_result(lambda: delete_record(DB_PATH, "Instructors", options[selected]))
     with list_tab:
-        st.dataframe(list_table(DB_PATH, "Instructors"), width="stretch", hide_index=True)
+        st.dataframe(localized_table(list_table(DB_PATH, "Instructors"), "Instructors"), width="stretch", hide_index=True)
 
 
 def courses_page() -> None:
@@ -194,7 +214,7 @@ def courses_page() -> None:
             if st.button("删除课程"):
                 show_result(lambda: delete_record(DB_PATH, "Courses", options[selected]))
     with list_tab:
-        st.dataframe(list_table(DB_PATH, "Courses"), width="stretch", hide_index=True)
+        st.dataframe(localized_table(list_table(DB_PATH, "Courses"), "Courses"), width="stretch", hide_index=True)
 
 
 def sections_page() -> None:

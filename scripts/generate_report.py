@@ -74,6 +74,7 @@ TEST_DESCRIPTIONS = {
     "test_foreign_key_and_transaction_rollback": "外键约束与事务回滚",
     "test_capacity_cannot_shrink_below_enrolled": "容量不得小于已选人数",
     "test_unique_and_reference_errors_are_friendly": "唯一约束与引用保护的友好提示",
+    "test_required_text_fields_reject_blank_values": "学生、课程与修改操作的必填字段校验",
     "test_delete_student_cascades_enrollments": "删除学生级联删除选课记录",
     "test_empty_database_queries_are_safe": "空数据库查询不崩溃",
 }
@@ -275,24 +276,34 @@ def create_er_diagram() -> None:
             axis.text(x + 0.13, y + height - 0.7 - row * 0.32, field, ha="left", va="center",
                       fontsize=7.6, color="#1B2A38", zorder=4)
 
-    def connect(start, end, relation, text_offset=0.26):
+    def connect(
+        start,
+        end,
+        relation,
+        start_cardinality="1",
+        end_cardinality="N",
+        start_offset=0.26,
+        end_offset=0.26,
+    ):
         axis.annotate("", xy=end, xytext=start,
                       arrowprops=dict(arrowstyle="-", color="#4C6072", linewidth=1.2, zorder=1))
         dx, dy = end[0] - start[0], end[1] - start[1]
         length = (dx * dx + dy * dy) ** 0.5
         nx, ny = -dy / length, dx / length
-        axis.text(start[0] + dx * 0.12 + nx * text_offset, start[1] + dy * 0.12 + ny * text_offset,
-                  "1", fontsize=8.6, color="#2F5D8A", ha="center", va="center", zorder=5)
-        axis.text(start[0] + dx * 0.88 + nx * text_offset, start[1] + dy * 0.88 + ny * text_offset,
-                  "N", fontsize=8.6, color="#2F5D8A", ha="center", va="center", zorder=5)
+        axis.text(start[0] + dx * 0.12 + nx * start_offset, start[1] + dy * 0.12 + ny * start_offset,
+                  start_cardinality, fontsize=8.6, color="#2F5D8A", ha="center", va="center", zorder=5)
+        axis.text(start[0] + dx * 0.88 + nx * end_offset, start[1] + dy * 0.88 + ny * end_offset,
+                  end_cardinality, fontsize=8.6, color="#2F5D8A", ha="center", va="center", zorder=5)
         axis.text(start[0] + dx * 0.5, start[1] + dy * 0.5, relation, fontsize=8.4, color="#2F5D8A",
                   ha="center", va="center", zorder=5,
                   bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#C4D4E2", linewidth=0.6))
 
-    connect((2.7, 6.35), (4.2, 4.85), "教授")
-    connect((2.7, 2.05), (4.2, 3.55), "开设")
-    connect((6.6, 4.2), (8.2, 4.2), "包含", text_offset=0.24)
-    connect((10.6, 4.2), (12.2, 4.2), "选课", text_offset=0.24)
+    # 左侧斜线两端使用不同法向偏移，避免基数标签落入实体标题栏。
+    connect((2.7, 6.35), (4.2, 4.85), "教授", start_offset=0.30, end_offset=-0.30)
+    connect((2.7, 2.05), (4.2, 3.55), "开设", start_offset=-0.30, end_offset=0.30)
+    connect((6.6, 4.2), (8.2, 4.2), "包含", start_offset=0.24, end_offset=0.24)
+    # 一个学生可对应多条选课记录：Students 侧为 1，Enrollments 侧为 N。
+    connect((12.2, 4.2), (10.6, 4.2), "选课", start_offset=-0.24, end_offset=-0.24)
 
     axis.text(0.3, 8.02, "大学课程选课系统 ER 图（PK 主键，UK 唯一，FK 外键，CHECK 行内检查）",
               fontsize=9, color="#4C6072", ha="left", va="center")
@@ -507,6 +518,7 @@ def markdown_report(data: dict) -> str:
 ```powershell
 .\\.venv\\Scripts\\python.exe -m compileall -q app.py src scripts tests
 .\\.venv\\Scripts\\python.exe -m scripts.generate_data --reset
+.\\.venv\\Scripts\\python.exe -m scripts.task1_database_sql_check
 .\\.venv\\Scripts\\python.exe -m pytest -q --junitxml=outputs/pytest-results.xml
 .\\.venv\\Scripts\\python.exe -m scripts.constraint_transaction_test
 .\\.venv\\Scripts\\python.exe -m scripts.performance_test
@@ -990,6 +1002,7 @@ def build_pdf(data: dict) -> None:
     appendix_commands = [
         ".\\.venv\\Scripts\\python.exe -m compileall -q app.py src scripts tests",
         ".\\.venv\\Scripts\\python.exe -m scripts.generate_data --reset",
+        ".\\.venv\\Scripts\\python.exe -m scripts.task1_database_sql_check",
         ".\\.venv\\Scripts\\python.exe -m pytest -q --junitxml=outputs/pytest-results.xml",
         ".\\.venv\\Scripts\\python.exe -m scripts.constraint_transaction_test",
         ".\\.venv\\Scripts\\python.exe -m scripts.performance_test",
@@ -1011,6 +1024,7 @@ def build_pdf(data: dict) -> None:
                 ["schema.sql", "五张核心表、约束与基础索引"],
                 ["src/db.py、src/services.py、src/queries.py", "连接管理、业务事务、多表查询"],
                 ["scripts/generate_data.py", "固定随机种子样例数据生成"],
+                ["scripts/task1_database_sql_check.py", "数据库、索引与多表查询实际检查"],
                 ["scripts/constraint_transaction_test.py", "外键、重复、容量、回滚、并发实验"],
                 ["scripts/performance_test.py", "索引前后性能实验与查询计划"],
                 ["scripts/smoke_app.py", "Streamlit 启动与中文界面冒烟测试"],

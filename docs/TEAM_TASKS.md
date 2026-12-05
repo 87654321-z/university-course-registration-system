@@ -1,5 +1,7 @@
 ﻿# 四人并行分工（两天冲刺）
 
+> 2026-12-05 整合状态：任务一至四的代码与材料已进入最终验收阶段；实际结果为数据库与 SQL 10/10、pytest 9/9、约束与事务 5/5、界面冒烟 22/22。完整状态见 `outputs/四人任务整合与最终验收报告.md`。
+
 ## 统一协作规则
 
 - `main` 始终保持可运行，每人使用独立功能分支（如 `feat/ui`、`feat/tx`）。
@@ -34,7 +36,7 @@
 - 检查全部控件、菜单、错误与提示均为简体中文。
 - 打通学生、教师、课程、班次、选退课完整演示路径，成功操作显示中文提示。
 - 处理空数据状态、表格宽度、指标卡与 Matplotlib 图表（Agg 后端，避免后台线程 GUI 报错）。
-- 运行 `python -m scripts.smoke_app`，确认 19 项界面检查通过。
+- 运行 `python -m scripts.smoke_app`，确认 22 项界面检查通过。
 
 ## 成员4：测试、实验与报告
 
@@ -62,10 +64,11 @@
 |---|---|---|
 | 依赖与虚拟环境 | `.\.venv\Scripts\python.exe --version` | 能输出版本号 |
 | 编译检查 | `python -m compileall -q app.py src scripts tests` | 无输出、退出码 0 |
-| 自动测试 | `python -m pytest -q --junitxml=outputs/pytest-results.xml` | 8 passed |
+| 数据库与 SQL | `python -m scripts.task1_database_sql_check` | 10/10 通过 |
+| 自动测试 | `python -m pytest -q --junitxml=outputs/pytest-results.xml` | 9 passed |
 | 约束与事务 | `python -m scripts.constraint_transaction_test` | 5/5 通过 |
 | 并发容量 | 同上，检查“并发容量安全”一项 | 一个成功、一个满班，人数为 1 |
-| 界面冒烟 | `python -m scripts.smoke_app` | 19/19 通过 |
+| 界面冒烟 | `python -m scripts.smoke_app` | 22/22 通过 |
 | 性能实验 | `python -m scripts.performance_test` | 生成 JSON 与查询计划 |
 | 报告 | `python -m scripts.generate_report` | `outputs/XXXX-report.pdf` |
 | 文档 | README、ER 图、分工、演示脚本 | 与实际实现一致 |

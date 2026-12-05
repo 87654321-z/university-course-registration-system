@@ -1,15 +1,15 @@
 # 大学课程选课与数据库管理系统 项目报告
 
 > 实验数据状态：**实际运行数据（actual）**
-> 性能实验时间：2026-12-02T10:39:53+08:00
-> 约束与事务实验时间：2026-12-02T10:39:43+08:00
-> pytest 执行时间：2026-12-02T10:39:41.181853+08:00
+> 性能实验时间：2026-12-05T13:26:34+08:00
+> 约束与事务实验时间：2026-12-05T13:26:50+08:00
+> pytest 执行时间：2026-12-05T13:26:49.285062+08:00
 
 ## 摘要
 
 本项目使用 Python、Streamlit、SQLite、Pandas 和 Matplotlib 实现大学课程选课与数据库管理系统。系统以 Students、Instructors、Courses、Sections、Enrollments 五张核心表建模，支持基础数据维护、并发安全的选课与退课、多表联查和统计仪表板，并提供固定随机种子的样例数据生成、自动测试、索引性能实验和本报告的可复现生成流程。
 
-本次实际运行结果：pytest 8 项全部通过，耗时 1.751 秒；约束与事务专项实验 5/5 通过，并发场景未发生超容量；索引实验在 4000 条选课记录上执行，每轮 2000 次查询，单轮中位耗时由 609.184 ms 降至 177.541 ms，实测加速比 3.431x。
+本次实际运行结果：pytest 9 项全部通过，耗时 1.160 秒；约束与事务专项实验 5/5 通过，并发场景未发生超容量；索引实验在 4000 条选课记录上执行，每轮 2000 次查询，单轮中位耗时由 316.893 ms 降至 99.805 ms，实测加速比 3.175x。
 
 ## 1. 系统需求
 
@@ -128,22 +128,23 @@
 
 ### 6.1 pytest 自动测试
 
-实际结果：8 项，失败 0，错误 0，跳过 0，总耗时 1.751 秒。
+实际结果：9 项，失败 0，错误 0，跳过 0，总耗时 1.160 秒。
 
 | 序号 | 覆盖内容 | 用例 | 耗时 | 结果 |
 |---|---|---|---|---|
-| 1 | CRUD 与多表查询（班次余量、个人课表） | `tests/test_crud_queries.py`<br>`test_crud_and_multitable_queries` | 0.128 s | 通过 |
-| 2 | 容量不得小于已选人数 | `tests/test_integrity_rules.py`<br>`test_capacity_cannot_shrink_below_enrolled` | 0.139 s | 通过 |
-| 3 | 唯一约束与引用保护的友好提示 | `tests/test_integrity_rules.py`<br>`test_unique_and_reference_errors_are_friendly` | 0.124 s | 通过 |
-| 4 | 删除学生级联删除选课记录 | `tests/test_integrity_rules.py`<br>`test_delete_student_cascades_enrollments` | 0.136 s | 通过 |
-| 5 | 空数据库查询不崩溃 | `tests/test_integrity_rules.py`<br>`test_empty_database_queries_are_safe` | 0.085 s | 通过 |
-| 6 | 选课、重复选课、容量限制与退课 | `tests/test_services.py`<br>`test_enroll_duplicate_capacity_and_drop` | 0.123 s | 通过 |
-| 7 | 并发选课不超容量 | `tests/test_services.py`<br>`test_concurrent_enrollment_never_exceeds_capacity` | 0.104 s | 通过 |
-| 8 | 外键约束与事务回滚 | `tests/test_services.py`<br>`test_foreign_key_and_transaction_rollback` | 0.080 s | 通过 |
+| 1 | CRUD 与多表查询（班次余量、个人课表） | `tests/test_crud_queries.py`<br>`test_crud_and_multitable_queries` | 0.087 s | 通过 |
+| 2 | 容量不得小于已选人数 | `tests/test_integrity_rules.py`<br>`test_capacity_cannot_shrink_below_enrolled` | 0.095 s | 通过 |
+| 3 | 唯一约束与引用保护的友好提示 | `tests/test_integrity_rules.py`<br>`test_unique_and_reference_errors_are_friendly` | 0.083 s | 通过 |
+| 4 | 学生、课程与修改操作的必填字段校验 | `tests/test_integrity_rules.py`<br>`test_required_text_fields_reject_blank_values` | 0.088 s | 通过 |
+| 5 | 删除学生级联删除选课记录 | `tests/test_integrity_rules.py`<br>`test_delete_student_cascades_enrollments` | 0.088 s | 通过 |
+| 6 | 空数据库查询不崩溃 | `tests/test_integrity_rules.py`<br>`test_empty_database_queries_are_safe` | 0.050 s | 通过 |
+| 7 | 选课、重复选课、容量限制与退课 | `tests/test_services.py`<br>`test_enroll_duplicate_capacity_and_drop` | 0.076 s | 通过 |
+| 8 | 并发选课不超容量 | `tests/test_services.py`<br>`test_concurrent_enrollment_never_exceeds_capacity` | 0.058 s | 通过 |
+| 9 | 外键约束与事务回滚 | `tests/test_services.py`<br>`test_foreign_key_and_transaction_rollback` | 0.054 s | 通过 |
 
 ### 6.2 约束与事务专项实验
 
-实际结果：5/5 通过，执行时间 2026-12-02T10:39:43+08:00。
+实际结果：5/5 通过，执行时间 2026-12-05T13:26:50+08:00。
 
 | 序号 | 检查项 | 结果 | 实际观测 |
 |---|---|---|---|
@@ -157,7 +158,7 @@
 
 执行脚本：`python -m scripts.smoke_app`，结果文件 `outputs/smoke_results.json`。
 
-实际结果：19/19 项通过，执行时间 2026-12-02T10:41:58+08:00。
+实际结果：22/22 项通过，执行时间 2026-12-05T13:24:54+08:00。
 
 | 序号 | 检查项 | 结果 | 实际观测 |
 |---|---|---|---|
@@ -166,20 +167,23 @@
 | 3 | 侧边栏菜单为简体中文 | 通过 | 菜单：统计仪表板 / 学生管理 / 教师管理 / 课程管理 / 开课班次管理 / 选课与退课 / 多表查询 |
 | 4 | 仪表板指标与数据库一致 | 通过 | 指标={'学生': 40, '教师': 8, '课程': 12, '开课班次': 20, '选课记录': 120}，实际={'Students': 40, 'Instructors': 8, 'Courses': 12, 'Sections': 20, 'Enrollments': 120} |
 | 5 | 七个页面均可打开 | 通过 | 统计仪表板、学生管理、教师管理、课程管理、开课班次管理、选课与退课、多表查询 |
-| 6 | 新增学生并显示成功提示 | 通过 | 学生数 40 -> 41，提示=操作成功 |
-| 7 | 修改学生专业 | 通过 | 数据库中的专业：数据科学 |
-| 8 | 删除学生 | 通过 | 学生数恢复为 40 |
-| 9 | 课程新增、修改、删除 | 通过 | 课程数 12 -> 13 -> 12，修改后名称：演示课程（已修改） |
-| 10 | 教师新增、修改、删除 | 通过 | 教师数 8 -> 9 -> 8，修改后院系：数学学院 |
-| 11 | 班次新增、修改容量、删除 | 通过 | 班次数 20 -> 21 -> 20，修改后容量：8 |
-| 12 | 容量低于已选人数被拒绝 | 通过 | 班次 16 已选 10 人，容量 60 未被改小；界面提示：容量不能小于当前已选人数（10 人） |
-| 13 | 正常选课 | 通过 | 选课记录 120 -> 121 |
-| 14 | 重复选课提示 | 通过 | 界面提示：不能重复选择同一班次 |
-| 15 | 满班拦截提示 | 通过 | 界面提示：该班次人数已满 |
-| 16 | 退课 | 通过 | 选课记录 121 -> 120 |
-| 17 | 多表查询三种模式 | 通过 | 班次容量与教师、学生课表、院系选课统计 |
-| 18 | 仪表板图表渲染 | 通过 | Matplotlib 实际生成图表 2 张，未关闭图表 0 张 |
-| 19 | 空数据状态不崩溃 | 通过 | 七页均正常显示空状态 |
+| 6 | 基础列表表头为简体中文 | 通过 | 表头={'学生管理': ['学生ID', '学号', '姓名', '专业', '年级', '邮箱'], '教师管理': ['教师ID', '工号', '姓名', '院系', '邮箱'], '课程管理': ['课程ID', '课程代码', '课程名称', '学分', '开课院系']} |
+| 7 | 新增学生并显示成功提示 | 通过 | 学生数 40 -> 41，提示=操作成功 |
+| 8 | 修改学生专业 | 通过 | 数据库中的专业：数据科学 |
+| 9 | 删除学生 | 通过 | 学生数恢复为 40 |
+| 10 | 课程新增、修改、删除 | 通过 | 课程数 12 -> 13 -> 12，修改后名称：演示课程（已修改） |
+| 11 | 教师新增、修改、删除 | 通过 | 教师数 8 -> 9 -> 8，修改后院系：数学学院 |
+| 12 | 班次新增、修改容量、删除 | 通过 | 班次数 20 -> 21 -> 20，修改后容量：8 |
+| 13 | 容量低于已选人数被拒绝 | 通过 | 班次 16 已选 10 人，容量 60 未被改小；界面提示：容量不能小于当前已选人数（10 人） |
+| 14 | 正常选课 | 通过 | 选课记录 120 -> 121 |
+| 15 | 重复选课提示 | 通过 | 界面提示：不能重复选择同一班次 |
+| 16 | 满班拦截提示 | 通过 | 界面提示：该班次人数已满 |
+| 17 | 退课 | 通过 | 选课记录 121 -> 120 |
+| 18 | 多表查询三种模式 | 通过 | 班次容量与教师、学生课表、院系选课统计 |
+| 19 | 仪表板图表渲染 | 通过 | Matplotlib 实际生成图表 2 张，未关闭图表 0 张 |
+| 20 | 空数据状态不崩溃 | 通过 | 七页均正常显示空状态 |
+| 21 | 空白学生表单被拒绝 | 通过 | 提示=['学号不能为空']，学生记录数=0 |
+| 22 | 空白课程表单被拒绝 | 通过 | 提示=['课程代码不能为空']，课程记录数=0 |
 
 ## 7. 索引性能实验
 
@@ -194,9 +198,9 @@
 
 | 指标 | 建索引前 | 建索引后 |
 |---|---|---|
-| 各轮总耗时（ms） | 536.819, 582.884, 714.167, 635.484, 567.513, 667.596 | 180.268, 180.487, 170.750, 208.533, 174.815, 165.456 |
-| 中位耗时（ms） | 609.184 | 177.541 |
-| 实测加速比 | - | 3.431x |
+| 各轮总耗时（ms） | 313.793, 310.714, 311.332, 323.820, 319.993, 334.048 | 98.026, 99.953, 102.005, 99.657, 93.009, 101.450 |
+| 中位耗时（ms） | 316.893 | 99.805 |
+| 实测加速比 | - | 3.175x |
 
 ### 7.3 查询计划
 
@@ -228,6 +232,7 @@
 ```powershell
 .\.venv\Scripts\python.exe -m compileall -q app.py src scripts tests
 .\.venv\Scripts\python.exe -m scripts.generate_data --reset
+.\.venv\Scripts\python.exe -m scripts.task1_database_sql_check
 .\.venv\Scripts\python.exe -m pytest -q --junitxml=outputs/pytest-results.xml
 .\.venv\Scripts\python.exe -m scripts.constraint_transaction_test
 .\.venv\Scripts\python.exe -m scripts.performance_test

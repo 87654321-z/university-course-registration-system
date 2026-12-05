@@ -53,7 +53,13 @@ def test_unique_and_reference_errors_are_friendly(populated):
 
     with pytest.raises(BusinessRuleError) as duplicate:
         add_student(path, "S1", "重复学号", "软件工程", 1, "unique@test.edu")
-    assert "数据不符合约束" in str(duplicate.value)
+    assert str(duplicate.value) == "该学号已存在，请更换学号"
+    assert "UNIQUE" not in str(duplicate.value)
+
+    with pytest.raises(BusinessRuleError) as duplicate_email:
+        add_student(path, "S999", "重复邮箱", "软件工程", 1, "s1@test.edu")
+    assert str(duplicate_email.value) == "该学生邮箱已存在，请更换邮箱"
+    assert "constraint" not in str(duplicate_email.value).lower()
 
     with pytest.raises(BusinessRuleError) as referenced:
         delete_record(path, "Courses", course_id)
@@ -61,6 +67,22 @@ def test_unique_and_reference_errors_are_friendly(populated):
 
     with get_connection(path) as connection:
         assert connection.execute("SELECT COUNT(*) FROM Courses").fetchone()[0] == 1
+
+
+def test_required_text_fields_reject_blank_values(populated):
+    path, students, course_id, section_id = populated
+
+    with pytest.raises(BusinessRuleError, match="学号不能为空"):
+        add_student(path, "   ", "测试学生", "软件工程", 1, "blank@test.edu")
+    with pytest.raises(BusinessRuleError, match="课程名称不能为空"):
+        add_course(path, "CS999", "  ", 3, "计算机学院")
+    with pytest.raises(BusinessRuleError, match="姓名不能为空"):
+        update_record(path, "Students", students[0], {"name": "  "})
+
+    with get_connection(path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM Students").fetchone()[0] == 3
+        assert connection.execute("SELECT COUNT(*) FROM Courses").fetchone()[0] == 1
+        assert connection.execute("SELECT name FROM Students WHERE student_id = ?", (students[0],)).fetchone()[0] == "学生1"
 
 
 def test_delete_student_cascades_enrollments(populated):

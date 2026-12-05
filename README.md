@@ -18,18 +18,12 @@
 
 ## 环境准备（Windows PowerShell）
 
-项目已自带虚拟环境 `.venv`，直接使用其中的解释器，不要安装到全局 Python：
-
-```powershell
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-如需从零创建虚拟环境：
+从 GitHub 克隆后先在项目目录创建独立虚拟环境；`.venv` 属于本机文件，不会提交到仓库：
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --index-url https://pypi.org/simple -r requirements.txt
+.\.venv\Scripts\python.exe --version
 ```
 
 ## 运行系统
@@ -47,6 +41,7 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe -m compileall -q app.py src scripts tests
+.\.venv\Scripts\python.exe -m scripts.task1_database_sql_check
 .\.venv\Scripts\python.exe -m pytest -q --junitxml=outputs/pytest-results.xml
 .\.venv\Scripts\python.exe -m scripts.constraint_transaction_test
 .\.venv\Scripts\python.exe -m scripts.performance_test
@@ -55,10 +50,11 @@ python -m venv .venv
 
 | 脚本 | 作用 | 结果文件 |
 |---|---|---|
-| `pytest` | 8 项自动测试：CRUD、多表查询、选退课、唯一与引用约束、容量下限、级联删除、空库查询、并发与回滚 | `outputs/pytest-results.xml` |
+| `scripts/task1_database_sql_check` | 在独立临时库验证五表结构、索引、完整性、固定规模数据及三类多表查询 | `outputs/task1_database_sql_results.json`、`outputs/任务1数据库与SQL检查报告.md` |
+| `pytest` | 9 项自动测试：CRUD、多表查询、选退课、唯一与引用约束、必填字段、容量下限、级联删除、空库查询、并发与回滚 | `outputs/pytest-results.xml` |
 | `scripts/constraint_transaction_test` | 外键、重复选课、容量、事务回滚、双线程并发容量安全 | `outputs/constraint_results.json` |
 | `scripts/performance_test` | 索引前后各 6 轮、每轮 2000 次参数化查询，含查询计划 | `outputs/performance_results.json` |
-| `scripts/smoke_app` | 真实启动 Streamlit 服务器 + AppTest 无头走通七个页面，覆盖学生/教师/课程/班次增改删、选退课、容量拦截与空数据状态（19 项检查） | `outputs/smoke_results.json` |
+| `scripts/smoke_app` | 真实启动 Streamlit 服务器 + AppTest 无头走通七个页面，覆盖中文表头、四类实体增改删、选退课、容量拦截、必填校验与空数据状态（22 项检查） | `outputs/smoke_results.json` |
 
 冒烟测试使用临时数据库，不会改动 `data/university.db`。
 
@@ -105,6 +101,7 @@ python -m venv .venv
 │  └─ queries.py                    多表查询与仪表板数据
 ├─ scripts/
 │  ├─ generate_data.py              固定种子样例数据
+│  ├─ task1_database_sql_check.py   数据库结构、索引与多表查询实际检查
 │  ├─ constraint_transaction_test.py 约束/事务/并发实验
 │  ├─ performance_test.py           索引性能实验
 │  ├─ smoke_app.py                  启动与中文界面冒烟测试
@@ -118,25 +115,18 @@ python -m venv .venv
 
 ## Git 仓库
 
-仓库已初始化并提交到 `main` 分支：
+私有仓库已发布到 `main` 分支：<https://github.com/87654321-z/university-course-registration-system>
 
 ```powershell
 git log --oneline
 git status
 ```
 
-推送到 GitHub（先在 GitHub 建空仓库）：
+已有协作者在自己的功能分支完成修改后，推送并创建 Pull Request：
 
 ```powershell
-git remote add origin https://github.com/<用户名>/university-course-registration-system.git
-git push -u origin main
-```
-
-有 GitHub CLI 并已登录时：
-
-```powershell
-gh auth login
-gh repo create university-course-registration-system --private --source . --remote origin --push
+git switch -c feat/<任务名>
+git push -u origin feat/<任务名>
 ```
 
 不要提交 `.venv/`、`__pycache__/`、`data/*.db`、`work/`；`outputs/` 中的 PDF 与实验 JSON/XML 作为交付证据保留。
